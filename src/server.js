@@ -5,6 +5,7 @@ import conexion from "./db.js";
 import authRouter from "./routes/auth.routes.js";
 import productosRouter from "./routes/productos.routes.js";
 import categoriasRouter from "./routes/categorias.routes.js";
+import pedidosRouter from "./routes/pedidos.routes.js";
 
 // server.js solo conecta las piezas: cada recurso vive en su archivo.
 
@@ -26,8 +27,9 @@ app.get("/", (req, res) => {
 });
 
 app.use("/auth", authRouter);             // POST /auth/registro, POST /auth/login, GET /auth/perfil
-app.use("/productos", productosRouter);   // el CRUD
+app.use("/productos", productosRouter);   // el CRUD (crear/editar/borrar: solo admin)
 app.use("/categorias", categoriasRouter); // para filtros y formularios
+app.use("/pedidos", pedidosRouter);       // comprar y ver compras
 
 // Ruta que no existe
 app.use((req, res) => {

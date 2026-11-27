@@ -178,3 +178,28 @@ VALUES
   (108, 'Jelly Glow Gelatina Purpure', '15890', 11, 16900, 10800, 10200, 12, 'img/productos/jelly-glow-gelatina-purpure.jpg'),
   (109, 'Iluminador Shell Coral Llavero', '8338', 11, 12000, 6500, 5500, 19, 'img/productos/iluminador-shell-coral-llavero.jpg'),
   (110, 'Iluminador Bloom Glow', 'BL/IG1054', 11, 30000, 20500, 19500, 26, 'img/productos/iluminador-bloom-glow.jpg');
+
+-- ---------------------------------------------------------
+-- Pedidos (compras de los usuarios)
+-- Un pedido tiene varios productos (pedido_detalle).
+-- El detalle guarda el nombre y el precio del momento de la compra,
+-- así el pedido no cambia si después editan o borran el producto.
+-- ---------------------------------------------------------
+CREATE TABLE IF NOT EXISTS pedidos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT NOT NULL,
+  total INT NOT NULL,
+  creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+);
+
+CREATE TABLE IF NOT EXISTS pedido_detalle (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  pedido_id INT NOT NULL,
+  producto_id INT DEFAULT NULL,
+  nombre VARCHAR(100) NOT NULL,
+  cantidad INT NOT NULL,
+  precio_unitario INT NOT NULL,
+  FOREIGN KEY (pedido_id) REFERENCES pedidos(id) ON DELETE CASCADE,
+  FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE SET NULL
+);

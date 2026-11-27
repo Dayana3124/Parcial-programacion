@@ -130,6 +130,33 @@ export function validarProducto(p) {
   return errores;
 }
 
+// ---------------------------------------------------------
+// Pedidos (comprar)
+// ---------------------------------------------------------
+// { items: [ { producto_id: 5, cantidad: 2 } ] }
+export function validarPedido({ items }) {
+  const errores = {};
+  if (!Array.isArray(items) || items.length === 0) {
+    errores.items = "El carrito está vacío";
+    return errores;
+  }
+  if (items.length > 50) {
+    errores.items = "Máximo 50 productos distintos por compra";
+    return errores;
+  }
+  items.forEach((item, i) => {
+    const id = Number(item?.producto_id);
+    const cantidad = Number(item?.cantidad);
+    const clave = Number.isInteger(id) && id > 0 ? `producto_${id}` : `item_${i}`;
+    if (!Number.isInteger(id) || id <= 0) {
+      errores[clave] = "Producto no válido";
+    } else if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 99) {
+      errores[clave] = "La cantidad debe ser un número entero entre 1 y 99";
+    }
+  });
+  return errores;
+}
+
 export function idInvalido(id) {
   return !Number.isInteger(id) || id <= 0;
 }

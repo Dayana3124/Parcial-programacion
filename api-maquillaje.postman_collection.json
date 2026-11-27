@@ -2,7 +2,7 @@
   "info": {
     "name": "API Tienda de Maquillaje (proyecto final)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Correr las carpetas en orden (o con Run collection).\nEl admin ya existe: admin@maquillaje.com / admin123 (lo crea database.sql).\nEl registro usa un email nuevo en cada corrida, así se puede repetir.\nLos tokens y el id del producto se guardan solos."
+    "description": "Correr en orden (o con Run collection).\nRoles: el USUARIO ve y compra; el ADMIN crea, edita y borra productos.\nEl admin ya existe: admin@maquillaje.com / admin123 (lo crea database.sql).\nEl registro usa un email nuevo en cada corrida. Tokens e ids se guardan solos."
   },
   "variable": [
     {
@@ -39,7 +39,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Trae un error por campo\", () => { const e = pm.response.json().errores; pm.expect(e).to.have.keys(\"nombre\",\"email\",\"password\"); });"
+                  "pm.test(\"Trae un error por campo\", () => pm.expect(pm.response.json().errores).to.have.keys(\"nombre\",\"email\",\"password\"));"
                 ]
               }
             }
@@ -84,7 +84,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"emailPrueba\", `usuaria${Date.now()}@correo.com`);"
+                  "pm.collectionVariables.set(\"emailPrueba\", `cliente${Date.now()}@correo.com`);"
                 ]
               }
             },
@@ -118,7 +118,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Usuaria Postman\",\n  \"email\": \"{{emailPrueba}}\",\n  \"password\": \"clave123\"\n}",
+              "raw": "{\n  \"nombre\": \"Cliente Postman\",\n  \"email\": \"{{emailPrueba}}\",\n  \"password\": \"clave123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -163,7 +163,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Usuaria Postman\",\n  \"email\": \"{{emailPrueba}}\",\n  \"password\": \"clave123\"\n}",
+              "raw": "{\n  \"nombre\": \"Cliente Postman\",\n  \"email\": \"{{emailPrueba}}\",\n  \"password\": \"clave123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -384,7 +384,7 @@
       ]
     },
     {
-      "name": "2. Productos",
+      "name": "2. Productos (ver: todos · administrar: solo admin)",
       "item": [
         {
           "name": "GET todos (200)",
@@ -586,7 +586,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 10,\n  \"imagen\": null\n}",
+              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -599,7 +599,58 @@
           }
         },
         {
-          "name": "POST con errores (400)",
+          "name": "POST como usuario (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST admin con errores (400)",
           "event": [
             {
               "listen": "test",
@@ -643,7 +694,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenUsuario}}",
+                  "value": "{{tokenAdmin}}",
                   "type": "string"
                 }
               ]
@@ -651,7 +702,7 @@
           }
         },
         {
-          "name": "POST con token (201)",
+          "name": "POST admin (201)",
           "event": [
             {
               "listen": "test",
@@ -683,7 +734,59 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 10,\n  \"imagen\": null\n}",
+              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT como usuario (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -703,7 +806,7 @@
           }
         },
         {
-          "name": "PUT con token (200)",
+          "name": "PUT admin (200)",
           "event": [
             {
               "listen": "test",
@@ -735,7 +838,59 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Editado\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 8,\n  \"imagen\": null\n}",
+              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Editado\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH como usuario (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": 9\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -755,7 +910,7 @@
           }
         },
         {
-          "name": "PATCH stock con token (200)",
+          "name": "PATCH stock admin (200)",
           "event": [
             {
               "listen": "test",
@@ -799,15 +954,20 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenUsuario}}",
+                  "value": "{{tokenAdmin}}",
                   "type": "string"
                 }
               ]
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "3. Pedidos (comprar)",
+      "item": [
         {
-          "name": "PATCH sin token (401)",
+          "name": "Comprar sin token (401)",
           "event": [
             {
               "listen": "test",
@@ -820,15 +980,14 @@
             }
           ],
           "request": {
-            "method": "PATCH",
+            "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/productos/{{productoId}}",
+              "raw": "{{baseUrl}}/pedidos",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "productos",
-                "{{productoId}}"
+                "pedidos"
               ]
             },
             "header": [
@@ -839,7 +998,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"stock\": 3\n}",
+              "raw": "{\n  \"items\": [\n    {\n      \"producto_id\": \"{{productoId}}\",\n      \"cantidad\": 1\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -851,6 +1010,272 @@
             }
           }
         },
+        {
+          "name": "Comprar carrito vacío (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Comprar más que el stock (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error debajo del producto\", () => pm.expect(pm.response.json().errores).to.have.property(`producto_${pm.collectionVariables.get(\"productoId\")}`));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"producto_id\": \"{{productoId}}\",\n      \"cantidad\": 10\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Comprar como usuario (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Total = 2 x 18000\", () => pm.expect(pm.response.json().total).to.eql(36000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"producto_id\": \"{{productoId}}\",\n      \"cantidad\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Stock bajó a 1 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Quedan 1\", () => pm.expect(pm.response.json().stock).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Mis compras - usuario (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ventas - admin (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Borrar (solo admin)",
+      "item": [
         {
           "name": "DELETE sin token (401)",
           "event": [
@@ -883,7 +1308,7 @@
           }
         },
         {
-          "name": "DELETE usuario normal (403)",
+          "name": "DELETE como usuario (403)",
           "event": [
             {
               "listen": "test",
@@ -999,7 +1424,7 @@
       ]
     },
     {
-      "name": "3. Categorias",
+      "name": "5. Categorias",
       "item": [
         {
           "name": "GET categorias (200)",

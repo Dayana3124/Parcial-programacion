@@ -29,10 +29,19 @@ Los productos de ejemplo (110, 10 por categoría) se tomaron de un catálogo may
    ```
    Debe aparecer `API lista en http://localhost:3000`.
 
-## Usuario administrador de prueba
+> En PowerShell de Windows, si `npm` sale bloqueado ("la ejecución de scripts está deshabilitada"),
+> usa `npm.cmd start` y `npm.cmd run db`.
+
+## Roles
+
+| Rol | Qué puede hacer |
+|---|---|
+| **usuario** (cliente) | Ver los productos, **comprar** (`POST /pedidos`) y ver **sus compras** |
+| **admin** | **Crear, editar, cambiar stock y borrar** productos, y ver **todas las ventas** |
 
 `database.sql` crea un administrador: **admin@maquillaje.com / admin123**.
-Los usuarios que se registran quedan con rol `usuario`.
+Todo el que se registra queda con rol `usuario`. La API revisa el rol en cada petición:
+si un usuario intenta crear, editar o borrar, recibe **403**.
 
 ## Estructura
 
@@ -51,7 +60,8 @@ Parcial-programacion/
     ├── routes/
     │   ├── auth.routes.js
     │   ├── productos.routes.js
-    │   └── categorias.routes.js
+    │   ├── categorias.routes.js
+    │   └── pedidos.routes.js    # comprar y ver compras/ventas
     └── middlewares/
         └── auth.middleware.js   # verificarToken y soloAdmin
 ```
@@ -65,11 +75,26 @@ Parcial-programacion/
 | GET | `/auth/perfil` | token | 200 · 401 |
 | GET | `/productos` | libre | 200 · 400 |
 | GET | `/productos/:id` | libre | 200 · 400 · 404 |
-| POST | `/productos` | token | 201 · 400 · 401 |
-| PUT | `/productos/:id` | token | 200 · 400 · 401 · 404 |
-| PATCH | `/productos/:id` | token | 200 · 400 · 401 · 404 |
+| POST | `/productos` | token + admin | 201 · 400 · 401 · 403 |
+| PUT | `/productos/:id` | token + admin | 200 · 400 · 401 · 403 · 404 |
+| PATCH | `/productos/:id` | token + admin | 200 · 400 · 401 · 403 · 404 |
 | DELETE | `/productos/:id` | token + admin | 204 · 401 · 403 · 404 |
 | GET | `/categorias` | libre | 200 |
+| POST | `/pedidos` | token | 201 · 400 · 401 |
+| GET | `/pedidos` | token | 200 · 401 (usuario: sus compras · admin: todas) |
+
+### Comprar
+
+`POST /pedidos` con el carrito:
+
+```json
+{ "items": [ { "producto_id": 5, "cantidad": 2 }, { "producto_id": 12, "cantidad": 1 } ] }
+```
+
+Se guarda en una **transacción**: revisa que haya stock de todo, guarda el pedido y descuenta el stock.
+Si falta stock, responde 400 con el error debajo de cada producto:
+`{ "errores": { "producto_5": "Solo quedan 1 unidades de …" } }`.
+El pedido guarda el nombre y el precio del momento de la compra.
 
 Filtros de `GET /productos`: `?categoria=6`, `?buscar=labial`, `?max=20000` (se pueden combinar).
 

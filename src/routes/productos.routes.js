@@ -101,9 +101,9 @@ router.get("/:id", async (req, res) => {
 });
 
 // ---------------------------------------------------------
-// POST /productos  -> necesita token
+// POST /productos  -> solo administrador (token + rol admin)
 // ---------------------------------------------------------
-router.post("/", verificarToken, async (req, res) => {
+router.post("/", verificarToken, soloAdmin, async (req, res) => {
   try {
     const producto = limpiarProducto(req.body ?? {});
     const errores = validarProducto(producto);
@@ -124,9 +124,9 @@ router.post("/", verificarToken, async (req, res) => {
 });
 
 // ---------------------------------------------------------
-// PUT /productos/:id  -> necesita token. Reemplaza el producto completo.
+// PUT /productos/:id  -> solo administrador. Reemplaza el producto completo.
 // ---------------------------------------------------------
-router.put("/:id", verificarToken, async (req, res) => {
+router.put("/:id", verificarToken, soloAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (idInvalido(id)) return res.status(400).json({ error: "ID no válido" });
@@ -153,10 +153,10 @@ router.put("/:id", verificarToken, async (req, res) => {
 });
 
 // ---------------------------------------------------------
-// PATCH /productos/:id  -> necesita token. Cambia solo lo que se envíe.
+// PATCH /productos/:id  -> solo administrador. Cambia solo lo que se envíe.
 // Ejemplo: { "stock": 15 }
 // ---------------------------------------------------------
-router.patch("/:id", verificarToken, async (req, res) => {
+router.patch("/:id", verificarToken, soloAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (idInvalido(id)) return res.status(400).json({ error: "ID no válido" });
@@ -194,7 +194,7 @@ router.patch("/:id", verificarToken, async (req, res) => {
 });
 
 // ---------------------------------------------------------
-// DELETE /productos/:id  -> necesita token Y ser administrador
+// DELETE /productos/:id  -> solo administrador
 // ---------------------------------------------------------
 router.delete("/:id", verificarToken, soloAdmin, async (req, res) => {
   try {
