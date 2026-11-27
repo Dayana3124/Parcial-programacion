@@ -20,6 +20,7 @@ const PORT = process.env.PORT || 3000;
 // CORS: la página corre en otro puerto (por ejemplo 5500 con Live Server)
 // y el navegador bloquea las peticiones si la API no lo autoriza.
 app.use(cors());
+app.set("json spaces", 2);
 app.use(express.json());
 
 app.get("/", (req, res) => {
