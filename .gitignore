@@ -1,0 +1,11 @@
+# Dependencias: se reinstalan con "npm install"
+node_modules/
+
+# Claves reales: NUNCA van a GitHub (la plantilla es .env.example)
+.env
+
+# Archivos del sistema y del editor
+.vscode/
+.DS_Store
+Thumbs.db
+npm-debug.log*
