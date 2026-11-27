@@ -10,10 +10,11 @@ const router = Router();
 
 // ---------------------------------------------------------
 // POST /pedidos  -> necesita token. Compra los productos del carrito.
-// Body: { "items": [ { "producto_id": 5, "cantidad": 2 }, ... ] }
+// Body: { "items": [ { "producto_id": 5, "cantidad": 2, "tono": "02" }, ... ] }
+// "tono" es obligatorio si el producto tiene tonos, y debe ser uno de ellos.
 // Responde 201 con el pedido creado.
-// Si un producto no existe o no hay stock suficiente: 400 con el error
-// en "errores.producto_<id>", para mostrarlo debajo de ese producto.
+// Si un producto no existe, falta el tono o no hay stock suficiente: 400 con
+// el error en "errores.producto_<id>", para mostrarlo debajo de ese producto.
 // ---------------------------------------------------------
 router.post("/", verificarToken, async (req, res) => {
   const body = req.body ?? {};
@@ -22,13 +23,20 @@ router.post("/", verificarToken, async (req, res) => {
     return res.status(400).json({ error: "Revisa el carrito", errores });
   }
 
-  // Si el mismo producto viene dos veces, se suman las cantidades
-  const cantidades = new Map();
+  // Una línea por producto + tono (el mismo labial en dos tonos son dos líneas).
+  // El stock es por producto, así que también se suman las cantidades por producto.
+  const lineas = new Map();     // "id|tono" -> { id, tono, cantidad }
+  const porProducto = new Map(); // id -> cantidad total
   for (const item of body.items) {
     const id = Number(item.producto_id);
-    cantidades.set(id, (cantidades.get(id) ?? 0) + Number(item.cantidad));
+    const tono = typeof item.tono === "string" && item.tono.trim() ? item.tono.trim() : null;
+    const clave = `${id}|${tono ?? ""}`;
+    const linea = lineas.get(clave) ?? { id, tono, cantidad: 0 };
+    linea.cantidad += Number(item.cantidad);
+    lineas.set(clave, linea);
+    porProducto.set(id, (porProducto.get(id) ?? 0) + Number(item.cantidad));
   }
-  const ids = [...cantidades.keys()];
+  const ids = [...porProducto.keys()];
 
   // Transacción: o se guarda todo el pedido, o no se guarda nada
   const con = await conexion.getConnection();
@@ -41,39 +49,56 @@ router.post("/", verificarToken, async (req, res) => {
       "SELECT id, nombre, precio, stock FROM productos WHERE id IN (?) FOR UPDATE",
       [ids]
     );
+    const [tonos] = await con.query(
+      "SELECT producto_id, nombre FROM producto_tonos WHERE producto_id IN (?)",
+      [ids]
+    );
 
-    const erroresStock = {};
+    const erroresCompra = {};
+    for (const { id, tono } of lineas.values()) {
+      const p = productos.find(prod => prod.id === id);
+      const tonosDelProducto = tonos.filter(t => t.producto_id === id).map(t => t.nombre);
+      if (!p) {
+        erroresCompra[`producto_${id}`] = "Este producto ya no existe";
+      } else if (tonosDelProducto.length > 0 && !tono) {
+        erroresCompra[`producto_${id}`] = `Escoge un tono de ${p.nombre}`;
+      } else if (tono && !tonosDelProducto.includes(tono)) {
+        erroresCompra[`producto_${id}`] = tonosDelProducto.length
+          ? `El tono "${tono}" no existe para ${p.nombre}`
+          : `${p.nombre} no tiene tonos para escoger`;
+      }
+    }
     for (const id of ids) {
       const p = productos.find(prod => prod.id === id);
-      const pedida = cantidades.get(id);
-      if (!p) {
-        erroresStock[`producto_${id}`] = "Este producto ya no existe";
-      } else if (p.stock < pedida) {
-        erroresStock[`producto_${id}`] = p.stock === 0
+      if (p && !erroresCompra[`producto_${id}`] && p.stock < porProducto.get(id)) {
+        erroresCompra[`producto_${id}`] = p.stock === 0
           ? `${p.nombre} está agotado`
           : `Solo quedan ${p.stock} unidades de ${p.nombre}`;
       }
     }
-    if (hayErrores(erroresStock)) {
+    if (hayErrores(erroresCompra)) {
       await con.rollback();
-      return res.status(400).json({ error: "No hay stock suficiente", errores: erroresStock });
+      return res.status(400).json({ error: "Revisa el carrito", errores: erroresCompra });
     }
 
-    const total = productos.reduce((suma, p) => suma + p.precio * cantidades.get(p.id), 0);
+    const precio = id => productos.find(p => p.id === id).precio;
+    const total = [...lineas.values()].reduce((suma, l) => suma + precio(l.id) * l.cantidad, 0);
     const [resultado] = await con.query(
       "INSERT INTO pedidos (usuario_id, total) VALUES (?, ?)",
       [req.usuario.id, total]
     );
     const pedidoId = resultado.insertId;
 
-    for (const p of productos) {
-      const cantidad = cantidades.get(p.id);
+    for (const l of lineas.values()) {
+      const p = productos.find(prod => prod.id === l.id);
       await con.query(
-        `INSERT INTO pedido_detalle (pedido_id, producto_id, nombre, cantidad, precio_unitario)
-         VALUES (?, ?, ?, ?, ?)`,
-        [pedidoId, p.id, p.nombre, cantidad, p.precio]
+        `INSERT INTO pedido_detalle (pedido_id, producto_id, nombre, tono, cantidad, precio_unitario)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [pedidoId, p.id, p.nombre, l.tono, l.cantidad, p.precio]
       );
-      await con.query("UPDATE productos SET stock = stock - ? WHERE id = ?", [cantidad, p.id]);
+    }
+    for (const [id, cantidad] of porProducto) {
+      await con.query("UPDATE productos SET stock = stock - ? WHERE id = ?", [cantidad, id]);
     }
 
     await con.commit();
@@ -103,7 +128,7 @@ router.get("/", verificarToken, async (req, res) => {
     if (pedidos.length === 0) return res.status(200).json([]);
 
     const [detalles] = await conexion.query(
-      `SELECT pedido_id, producto_id, nombre, cantidad, precio_unitario
+      `SELECT pedido_id, producto_id, nombre, tono, cantidad, precio_unitario
        FROM pedido_detalle WHERE pedido_id IN (?) ORDER BY id`,
       [pedidos.map(p => p.id)]
     );
@@ -121,7 +146,7 @@ async function buscarPedido(id) {
     "SELECT id, total, creado_en FROM pedidos WHERE id = ?", [id]
   );
   const [items] = await conexion.query(
-    `SELECT producto_id, nombre, cantidad, precio_unitario
+    `SELECT producto_id, nombre, tono, cantidad, precio_unitario
      FROM pedido_detalle WHERE pedido_id = ? ORDER BY id`,
     [id]
   );

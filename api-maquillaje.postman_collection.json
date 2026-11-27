@@ -2,7 +2,7 @@
   "info": {
     "name": "API Tienda de Maquillaje (proyecto final)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Correr en orden (o con Run collection).\nRoles: el USUARIO ve y compra; el ADMIN crea, edita y borra productos.\nEl admin ya existe: admin@maquillaje.com / admin123 (lo crea database.sql).\nEl registro usa un email nuevo en cada corrida. Tokens e ids se guardan solos."
+    "description": "Correr en orden (o con Run collection).\nTonos: si un producto tiene tonos, al comprar hay que enviar \"tono\".\nRoles: el USUARIO ve y compra; el ADMIN crea, edita y borra productos.\nEl admin ya existe: admin@maquillaje.com / admin123 (lo crea database.sql).\nEl registro usa un email nuevo en cada corrida. Tokens e ids se guardan solos."
   },
   "variable": [
     {
@@ -417,7 +417,7 @@
           }
         },
         {
-          "name": "GET filtrar: Labios hasta $5.000 (200)",
+          "name": "GET filtrar: Gloss hasta $5.000 (200)",
           "event": [
             {
               "listen": "test",
@@ -586,7 +586,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null\n}",
+              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null,\n  \"tonos\": [\n    \"Rojo\",\n    \"Nude\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -630,7 +630,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null\n}",
+              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null,\n  \"tonos\": [\n    \"Rojo\",\n    \"Nude\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -658,7 +658,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Trae un error por campo\", () => pm.expect(Object.keys(pm.response.json().errores).length).to.be.above(2));"
+                  "pm.test(\"Trae un error por campo\", () => pm.expect(Object.keys(pm.response.json().errores).length).to.be.above(2));",
+                  "pm.test(\"Error de tonos repetidos\", () => pm.expect(pm.response.json().errores).to.have.property(\"tonos\"));"
                 ]
               }
             }
@@ -682,7 +683,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"ab\",\n  \"categoria_id\": \"\",\n  \"precio\": -5,\n  \"precio_mayorista\": 50000,\n  \"stock\": \"diez\"\n}",
+              "raw": "{\n  \"nombre\": \"ab\",\n  \"categoria_id\": \"\",\n  \"precio\": -5,\n  \"precio_mayorista\": 50000,\n  \"stock\": \"diez\",\n  \"tonos\": [\n    \"Rojo\",\n    \"rojo\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -734,7 +735,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null\n}",
+              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null,\n  \"tonos\": [\n    \"Rojo\",\n    \"Nude\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -786,7 +787,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null\n}",
+              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Postman\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null,\n  \"tonos\": [\n    \"Rojo\",\n    \"Nude\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -838,7 +839,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Editado\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null\n}",
+              "raw": "{\n  \"nombre\": \"Labial Mate Prueba Editado\",\n  \"referencia\": \"PM-001\",\n  \"categoria_id\": 6,\n  \"precio\": 18000,\n  \"precio_mayorista\": 12000,\n  \"precio_distribuidor\": 11000,\n  \"stock\": 3,\n  \"imagen\": null,\n  \"tonos\": [\n    \"Rojo\",\n    \"Nude\",\n    \"Coral\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -998,7 +999,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"items\": [\n    {\n      \"producto_id\": \"{{productoId}}\",\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "raw": "{\n  \"items\": [\n    {\n      \"producto_id\": \"{{productoId}}\",\n      \"cantidad\": 1,\n      \"tono\": \"Rojo\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1062,6 +1063,109 @@
           }
         },
         {
+          "name": "Comprar sin escoger tono (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Pide escoger tono\", () => pm.expect(pm.response.json().errores[`producto_${pm.collectionVariables.get(\"productoId\")}`]).to.include(\"tono\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"producto_id\": \"{{productoId}}\",\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Comprar tono que no existe (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"producto_id\": \"{{productoId}}\",\n      \"cantidad\": 1,\n      \"tono\": \"Azul\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Comprar más que el stock (400)",
           "event": [
             {
@@ -1094,7 +1198,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"items\": [\n    {\n      \"producto_id\": \"{{productoId}}\",\n      \"cantidad\": 10\n    }\n  ]\n}",
+              "raw": "{\n  \"items\": [\n    {\n      \"producto_id\": \"{{productoId}}\",\n      \"cantidad\": 10,\n      \"tono\": \"Rojo\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1122,6 +1226,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Guarda el tono de cada línea\", () => pm.expect(pm.response.json().items.map(i => i.tono)).to.have.members([\"Rojo\",\"Coral\"]));",
                   "pm.test(\"Total = 2 x 18000\", () => pm.expect(pm.response.json().total).to.eql(36000));"
                 ]
               }
@@ -1146,7 +1251,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"items\": [\n    {\n      \"producto_id\": \"{{productoId}}\",\n      \"cantidad\": 2\n    }\n  ]\n}",
+              "raw": "{\n  \"items\": [\n    {\n      \"producto_id\": \"{{productoId}}\",\n      \"cantidad\": 1,\n      \"tono\": \"Rojo\"\n    },\n    {\n      \"producto_id\": \"{{productoId}}\",\n      \"cantidad\": 1,\n      \"tono\": \"Coral\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -3,7 +3,9 @@
 API REST hecha con **Node.js + Express** y **MySQL** (paquete `mysql2`).
 Responde en JSON, guarda las contraseñas con **bcrypt** y protege las rutas con **JWT**.
 
-Los productos de ejemplo (110, 10 por categoría) se tomaron de un catálogo mayorista de maquillaje.
+Los productos de ejemplo (139 en 14 categorías, 10 por categoría) se tomaron de un catálogo mayorista
+de maquillaje, con sus **tonos** disponibles (bases, correctores, rubores, gloss, bálsamos, tintas y
+delineadores de labios). "Delineadores de labios" tiene 9 porque el catálogo solo trae 9.
 
 **La página que consume esta API está en otro repositorio:**
 [Parcial-programacion-front](https://github.com/Dayana3124/Parcial-programacion-front)
@@ -88,15 +90,24 @@ Parcial-programacion/
 `POST /pedidos` con el carrito:
 
 ```json
-{ "items": [ { "producto_id": 5, "cantidad": 2 }, { "producto_id": 12, "cantidad": 1 } ] }
+{ "items": [
+  { "producto_id": 90, "cantidad": 1, "tono": "04" },
+  { "producto_id": 90, "cantidad": 1, "tono": "06" },
+  { "producto_id": 64, "cantidad": 2 }
+] }
 ```
 
-Se guarda en una **transacción**: revisa que haya stock de todo, guarda el pedido y descuenta el stock.
-Si falta stock, responde 400 con el error debajo de cada producto:
-`{ "errores": { "producto_5": "Solo quedan 1 unidades de …" } }`.
-El pedido guarda el nombre y el precio del momento de la compra.
+- Si el producto **tiene tonos**, `tono` es obligatorio y debe ser uno de sus tonos.
+  Se puede comprar el mismo producto en varios tonos (una línea por tono).
+- Si el producto **no tiene tonos**, no se envía `tono`.
 
-Filtros de `GET /productos`: `?categoria=6`, `?buscar=labial`, `?max=20000` (se pueden combinar).
+Se guarda en una **transacción**: revisa tonos y stock de todo, guarda el pedido y descuenta el stock
+(el stock es por producto, se suman todos sus tonos).
+Si algo falla, responde 400 con el error debajo de cada producto:
+`{ "errores": { "producto_90": "Escoge un tono de Base OG Aqua…" } }` o `"Solo quedan 1 unidades de …"`.
+El pedido guarda el nombre, el tono y el precio del momento de la compra.
+
+Filtros de `GET /productos`: `?categoria=6` (Gloss), `?buscar=labial`, `?max=20000` (se pueden combinar).
 
 El token se envía en el encabezado `Authorization: Bearer <token>`.
 
@@ -127,6 +138,10 @@ Cuando los datos llegan mal, la API responde **400** con un mensaje por cada cam
 | `precio_distribuidor` | no | entero, no mayor que el mayorista |
 | `stock` | sí | entero, 0 o mayor |
 | `imagen` | no | ruta o URL, máximo 255 caracteres |
+| `tonos` | no | lista de textos, ej. `["01", "02 Rosado"]`; máximo 30, sin repetir, hasta 40 caracteres cada uno |
+
+Los tonos se guardan en la tabla `producto_tonos`. `GET /productos` trae `"tonos": []` en cada producto.
+En `PUT` la lista reemplaza los tonos (si no se envía, queda sin tonos); en `PATCH` solo cambian si se envía `tonos`.
 
 ## Retos
 

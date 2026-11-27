@@ -131,9 +131,40 @@ export function validarProducto(p) {
 }
 
 // ---------------------------------------------------------
+// Tonos de un producto: [ "01", "02 Rosado", ... ]  (opcional)
+// ---------------------------------------------------------
+export function limpiarTonos(tonos) {
+  if (!Array.isArray(tonos)) return [];
+  return tonos.map(t => (typeof t === "string" ? t.trim() : "")).filter(Boolean);
+}
+
+export function validarTonos(tonos) {
+  const errores = {};
+  if (tonos === undefined || tonos === null) return errores; // sin tonos: está bien
+  if (!Array.isArray(tonos)) {
+    errores.tonos = "Los tonos deben ser una lista";
+    return errores;
+  }
+  const limpios = limpiarTonos(tonos);
+  const repetidos = limpios.filter((t, i) =>
+    limpios.findIndex(o => o.toLowerCase() === t.toLowerCase()) !== i);
+  if (tonos.some(t => typeof t !== "string")) {
+    errores.tonos = "Cada tono debe ser un texto";
+  } else if (limpios.length > 30) {
+    errores.tonos = "Máximo 30 tonos por producto";
+  } else if (limpios.some(t => t.length > 40)) {
+    errores.tonos = "Cada tono puede tener máximo 40 caracteres";
+  } else if (repetidos.length > 0) {
+    errores.tonos = `El tono "${repetidos[0]}" está repetido`;
+  }
+  return errores;
+}
+
+// ---------------------------------------------------------
 // Pedidos (comprar)
 // ---------------------------------------------------------
-// { items: [ { producto_id: 5, cantidad: 2 } ] }
+// { items: [ { producto_id: 5, cantidad: 2, tono: "02" } ] }
+// (el tono se revisa en la ruta, porque hay que saber qué tonos tiene el producto)
 export function validarPedido({ items }) {
   const errores = {};
   if (!Array.isArray(items) || items.length === 0) {
