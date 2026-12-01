@@ -2,7 +2,7 @@
   "info": {
     "name": "API Tienda de Maquillaje (proyecto final)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Correr en orden (o con Run collection).\nTonos: si un producto tiene tonos, al comprar hay que enviar \"tono\".\nRoles: el USUARIO ve y compra; el ADMIN crea, edita y borra productos.\nEl admin ya existe: admin@maquillaje.com / admin123 (lo crea database.sql).\nEl registro usa un email nuevo en cada corrida. Tokens e ids se guardan solos."
+    "description": "Correr en orden.\nTOKENS: después de \"Login usuario\" y \"Login admin\", copia el token de la respuesta y pégalo a mano en Authorization → Bearer Token de cada petición que dice \"· token usuario\" o \"· token admin\".\nEl admin ya existe: admin@maquillaje.com / admin123 (lo crea database.sql).\nTonos: si un producto tiene tonos, al comprar hay que enviar \"tono\".\nRoles: el USUARIO ve y compra; el ADMIN crea, edita y borra productos.\nEl registro usa un email nuevo en cada corrida. El id del producto de prueba se guarda solo."
   },
   "variable": [
     {
@@ -11,14 +11,6 @@
     },
     {
       "key": "emailPrueba",
-      "value": ""
-    },
-    {
-      "key": "tokenUsuario",
-      "value": ""
-    },
-    {
-      "key": "tokenAdmin",
       "value": ""
     },
     {
@@ -229,7 +221,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set(\"tokenUsuario\", pm.response.json().token);"
+                  "pm.test(\"Devuelve un token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\"));"
                 ]
               }
             }
@@ -263,7 +255,8 @@
             },
             "auth": {
               "type": "noauth"
-            }
+            },
+            "description": "Copia el valor de \"token\" de la respuesta (empieza por eyJ...) sin las comillas.\nEse es el TOKEN DE USUARIO: pégalo en Authorization → Bearer Token de las peticiones que lo piden.\nDura 1 hora; si sale 401 \"Token inválido o vencido\", vuelve a hacer este Login y pega el nuevo."
           }
         },
         {
@@ -275,7 +268,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set(\"tokenAdmin\", pm.response.json().token);"
+                  "pm.test(\"Devuelve un token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\"));"
                 ]
               }
             }
@@ -309,11 +302,12 @@
             },
             "auth": {
               "type": "noauth"
-            }
+            },
+            "description": "Copia el valor de \"token\" de la respuesta (empieza por eyJ...) sin las comillas.\nEse es el TOKEN DE ADMIN: pégalo en Authorization → Bearer Token de las peticiones que lo piden.\nDura 1 hora; si sale 401 \"Token inválido o vencido\", vuelve a hacer este Login y pega el nuevo."
           }
         },
         {
-          "name": "Perfil con token (200)",
+          "name": "Perfil con token (200) · token usuario",
           "event": [
             {
               "listen": "test",
@@ -343,11 +337,12 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenUsuario}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login usuario (200)\"."
           }
         },
         {
@@ -599,7 +594,7 @@
           }
         },
         {
-          "name": "POST como usuario (403)",
+          "name": "POST como usuario (403) · token usuario",
           "event": [
             {
               "listen": "test",
@@ -642,15 +637,16 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenUsuario}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login usuario (200)\"."
           }
         },
         {
-          "name": "POST admin con errores (400)",
+          "name": "POST admin con errores (400) · token admin",
           "event": [
             {
               "listen": "test",
@@ -695,15 +691,16 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenAdmin}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login admin (200)\"."
           }
         },
         {
-          "name": "POST admin (201)",
+          "name": "POST admin (201) · token admin",
           "event": [
             {
               "listen": "test",
@@ -747,15 +744,16 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenAdmin}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login admin (200)\"."
           }
         },
         {
-          "name": "PUT como usuario (403)",
+          "name": "PUT como usuario (403) · token usuario",
           "event": [
             {
               "listen": "test",
@@ -799,15 +797,16 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenUsuario}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login usuario (200)\"."
           }
         },
         {
-          "name": "PUT admin (200)",
+          "name": "PUT admin (200) · token admin",
           "event": [
             {
               "listen": "test",
@@ -851,15 +850,16 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenAdmin}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login admin (200)\"."
           }
         },
         {
-          "name": "PATCH como usuario (403)",
+          "name": "PATCH como usuario (403) · token usuario",
           "event": [
             {
               "listen": "test",
@@ -903,15 +903,16 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenUsuario}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login usuario (200)\"."
           }
         },
         {
-          "name": "PATCH stock admin (200)",
+          "name": "PATCH stock admin (200) · token admin",
           "event": [
             {
               "listen": "test",
@@ -955,11 +956,12 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenAdmin}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login admin (200)\"."
           }
         }
       ]
@@ -1012,7 +1014,7 @@
           }
         },
         {
-          "name": "Comprar carrito vacío (400)",
+          "name": "Comprar carrito vacío (400) · token usuario",
           "event": [
             {
               "listen": "test",
@@ -1055,15 +1057,16 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenUsuario}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login usuario (200)\"."
           }
         },
         {
-          "name": "Comprar sin escoger tono (400)",
+          "name": "Comprar sin escoger tono (400) · token usuario",
           "event": [
             {
               "listen": "test",
@@ -1107,15 +1110,16 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenUsuario}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login usuario (200)\"."
           }
         },
         {
-          "name": "Comprar tono que no existe (400)",
+          "name": "Comprar tono que no existe (400) · token usuario",
           "event": [
             {
               "listen": "test",
@@ -1158,15 +1162,16 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenUsuario}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login usuario (200)\"."
           }
         },
         {
-          "name": "Comprar más que el stock (400)",
+          "name": "Comprar más que el stock (400) · token usuario",
           "event": [
             {
               "listen": "test",
@@ -1210,15 +1215,16 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenUsuario}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login usuario (200)\"."
           }
         },
         {
-          "name": "Comprar como usuario (201)",
+          "name": "Comprar como usuario (201) · token usuario",
           "event": [
             {
               "listen": "test",
@@ -1263,11 +1269,12 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenUsuario}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login usuario (200)\"."
           }
         },
         {
@@ -1303,7 +1310,7 @@
           }
         },
         {
-          "name": "Mis compras - usuario (200)",
+          "name": "Mis compras - usuario (200) · token usuario",
           "event": [
             {
               "listen": "test",
@@ -1332,15 +1339,16 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenUsuario}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login usuario (200)\"."
           }
         },
         {
-          "name": "Ventas - admin (200)",
+          "name": "Ventas - admin (200) · token admin",
           "event": [
             {
               "listen": "test",
@@ -1369,11 +1377,12 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenAdmin}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login admin (200)\"."
           }
         }
       ]
@@ -1413,7 +1422,7 @@
           }
         },
         {
-          "name": "DELETE como usuario (403)",
+          "name": "DELETE como usuario (403) · token usuario",
           "event": [
             {
               "listen": "test",
@@ -1443,15 +1452,16 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenUsuario}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login usuario (200)\"."
           }
         },
         {
-          "name": "DELETE admin (204)",
+          "name": "DELETE admin (204) · token admin",
           "event": [
             {
               "listen": "test",
@@ -1481,15 +1491,16 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenAdmin}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login admin (200)\"."
           }
         },
         {
-          "name": "DELETE ya borrado (404)",
+          "name": "DELETE ya borrado (404) · token admin",
           "event": [
             {
               "listen": "test",
@@ -1519,11 +1530,12 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenAdmin}}",
+                  "value": "",
                   "type": "string"
                 }
               ]
-            }
+            },
+            "description": "Authorization → Bearer Token: pega el token que te dio \"Login admin (200)\"."
           }
         }
       ]

@@ -153,4 +153,6 @@ En `PUT` la lista reemplaza los tonos (si no se envía, queda sin tonos); en `PA
 ## Pruebas en Postman
 
 Importa `api-maquillaje.postman_collection.json` y córrela en orden (o con *Run collection*).
-Los tokens y el id del producto se guardan solos, y el registro usa un email nuevo cada vez.
+Después de "Login usuario" y "Login admin", **copia el token de la respuesta y pégalo a mano** en
+Authorization → Bearer Token de cada petición que dice "· token usuario" o "· token admin" (dura 1 hora).
+El id del producto de prueba se guarda solo y el registro usa un email nuevo cada vez.
